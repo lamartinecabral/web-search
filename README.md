@@ -5,8 +5,8 @@ A TypeScript/ESM client for web search and page-content extraction in RAG workfl
 ## Requirements
 
 - Node.js 24 or newer
-- Network access to the selected backend
-- Google Chrome only when the Puppeteer backend is used
+- Network access to the selected provider's API
+- An API key for Ollama, Tavily, or Exa
 
 ## Installation
 
@@ -16,13 +16,13 @@ npm install @lamartinecabral/web-search
 
 The package is ESM-only, so import it from an ES module:
 
-```ts
+```typescript
 import { getWebSearchClient } from "@lamartinecabral/web-search";
 ```
 
 ## Usage
 
-```ts
+```typescript
 const client = await getWebSearchClient({
   tavily: { apiKey: process.env.TAVILY_API_KEY },
 });
@@ -45,7 +45,7 @@ if (results[0]) {
 
 Create the client once and reuse it. `webSearch` returns `SearchResult[]`:
 
-```ts
+```typescript
 {
   title: string;
   url: string;
@@ -55,7 +55,7 @@ Create the client once and reuse it. `webSearch` returns `SearchResult[]`:
 
 `webFetch` returns a `FetchResult`:
 
-```ts
+```typescript
 {
   title: string;
   content: string;
@@ -70,14 +70,13 @@ The returned title can be empty for providers that do not supply one. Both metho
 
 1. Ollama, when `ollama.apiKey` is set
 2. Tavily, when `tavily.apiKey` is set
-3. Puppeteer with Brave Search, when `puppeteer.chromePath` is configured and the executable is available
-4. DuckDuckGo HTML search and native `fetch`, when DuckDuckGo is reachable
+3. Exa, when `exa.apiKey` is set
 
-Only the first matching backend is used. If none is available, the function throws `Web search feature is not available`.
+Only the first configured provider is used. If none has an API key, the function throws `Web search feature is not available`.
 
 ### Ollama
 
-```ts
+```typescript
 const client = await getWebSearchClient({
   ollama: { apiKey: process.env.OLLAMA_API_KEY },
 });
@@ -89,7 +88,7 @@ To get an API key, sign in to or create an account on [Ollama](https://ollama.co
 
 ### Tavily
 
-```ts
+```typescript
 const client = await getWebSearchClient({
   tavily: { apiKey: process.env.TAVILY_API_KEY },
 });
@@ -99,37 +98,15 @@ Uses Tavily's Search and Extract APIs.
 
 To get an API key, sign in to or create an account on the [Tavily Platform](https://app.tavily.com). Find or create a key in the dashboard's **API Keys** section.
 
-### Puppeteer
+### Exa
 
-The Puppeteer backend uses `puppeteer-core` to open a visible Chrome window, search Brave Search, and extract content from the requested page. Set `puppeteer.chromePath` to the Chrome executable's path, or use `"default"`. With `"default"`, the backend uses the path in the `CHROME_PATH` environment variable when set; otherwise, it uses this platform-specific default:
-
-- macOS: `/Applications/Google Chrome.app/Contents/MacOS/Google Chrome`
-- Windows: `C:\Program Files\Google\Chrome\Application\chrome.exe`
-- Linux: `/usr/bin/google-chrome`
-
-The Puppeteer backend is skipped when `puppeteer.chromePath` is omitted.
-
-For example, to use the platform default (or `CHROME_PATH`):
-
-```ts
-const web = await getWebSearchClient({
-  puppeteer: { chromePath: "default" },
+```typescript
+const client = await getWebSearchClient({
+  exa: { apiKey: process.env.EXA_API_KEY },
 });
 ```
 
-To use a different Chrome installation, provide its executable path instead:
-
-```ts
-const web = await getWebSearchClient({
-  puppeteer: { chromePath: "path/to/chrome" },
-});
-```
-
-### DuckDuckGo fallback
-
-When Puppeteer is not configured or Chrome is unavailable, the fallback uses DuckDuckGo's HTML endpoint for search and native `fetch` plus content extraction for page fetching. It depends on DuckDuckGo being reachable from the host.
-
-> **Warning:** The native `fetch` fallback has a high chance of being blocked by bot-detection systems. A hosted provider such as Ollama or Tavily, or the Puppeteer backend, is recommended for more reliable access.
+Uses Exa's Search and Contents APIs. Create an API key in the [Exa dashboard](https://dashboard.exa.ai/api-keys).
 
 ## Development
 
