@@ -1,10 +1,12 @@
 import OllamaClient, { setOllamaApiKey } from "./ollama-client.js";
 import TavilyClient, { setTavilyApiKey } from "./tavily-client.js";
+import ExaClient, { setExaApiKey } from "./exa-client.js";
 import type { SearchClient } from "./utils.js";
 
 export type Provider = {
   ollama?: { apiKey?: string };
   tavily?: { apiKey?: string };
+  exa?: { apiKey?: string };
 };
 
 export type { FetchResult, SearchClient, SearchResult } from "./utils.js";
@@ -32,6 +34,14 @@ export const getWebSearchClient = async (
     getClient: () => {
       setTavilyApiKey(String(providerConfig?.tavily?.apiKey));
       return TavilyClient;
+    },
+  });
+
+  candidates.push({
+    isAvailable: () => !!providerConfig?.exa?.apiKey,
+    getClient: () => {
+      setExaApiKey(String(providerConfig?.exa?.apiKey));
+      return ExaClient;
     },
   });
 
