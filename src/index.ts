@@ -1,16 +1,10 @@
-import FetchClient, { isDuckduckgoAvailable } from "./fetch-client.js";
 import OllamaClient, { setOllamaApiKey } from "./ollama-client.js";
-import PuppeteerClient, {
-  isChromeAvailable,
-  setChromePath,
-} from "./puppeteer-client.js";
 import TavilyClient, { setTavilyApiKey } from "./tavily-client.js";
 import type { SearchClient } from "./utils.js";
 
 export type Provider = {
   ollama?: { apiKey?: string };
   tavily?: { apiKey?: string };
-  puppeteer?: { chromePath?: string };
 };
 
 export type { FetchResult, SearchClient, SearchResult } from "./utils.js";
@@ -39,19 +33,6 @@ export const getWebSearchClient = async (
       setTavilyApiKey(String(providerConfig?.tavily?.apiKey));
       return TavilyClient;
     },
-  });
-
-  candidates.push({
-    isAvailable: () => isChromeAvailable(providerConfig?.puppeteer?.chromePath),
-    getClient: () => {
-      setChromePath(providerConfig?.puppeteer?.chromePath);
-      return PuppeteerClient;
-    },
-  });
-
-  candidates.push({
-    isAvailable: isDuckduckgoAvailable,
-    getClient: () => FetchClient,
   });
 
   for (const candidate of candidates) {
