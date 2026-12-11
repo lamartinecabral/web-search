@@ -1,6 +1,6 @@
+import ExaClient, { setExaApiKey } from "./exa-client.js";
 import OllamaClient, { setOllamaApiKey } from "./ollama-client.js";
 import TavilyClient, { setTavilyApiKey } from "./tavily-client.js";
-import ExaClient, { setExaApiKey } from "./exa-client.js";
 import type { SearchClient } from "./utils.js";
 
 export type Provider = {
